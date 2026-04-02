@@ -2,22 +2,22 @@
 
 # Preparing the software environment
 
-You need to install [Julia](https://julialang.org/) to run this model. We tested this code on Julia version 1.10.0. Figures and related analysis were produced in R version 4.5.3. 
+You need to install [Julia](https://julialang.org/) to run this model. We tested this code on Julia version 1.10.11. Figures and related analysis were produced in R version 4.5.3. 
 
 Make sure to install Julia and R in such a way that the Julia and R binaries are on the `PATH`.
 
 All shell commands in the rest of this README must be started from the root folder of this replication archive.
 
-Run the following command from a shell to make sure you have Julia 1.10.0 installed:
+Run the following command from a shell to make sure you have Julia 1.10.11 installed:
 
 ```shell
-juliaup add 1.10.0
+juliaup add 1.10.11
 ```
 
 Run the following command from a shell to install all required Julia packages for the replication code:
 
 ```shell
-julia +1.10.0 --project=. -e "using Pkg; Pkg.instantiate()"
+julia +1.10.11 --project=. -e "using Pkg; Pkg.instantiate()"
 ```
 
 Run the following command from a shell to install all required R packages for the replication code:
@@ -31,9 +31,9 @@ Rscript -e "if (!requireNamespace('renv', quietly=TRUE)) install.packages('renv'
 To run the model to produce the data for the study, run the following commands:
 
 ```shell
-julia +1.10.0 --project=. replication/main.jl
-julia +1.10.0 --project=. replication/main_income_true.jl
-julia +1.10.0 --project=. replication/main_income_false.jl
+julia +1.10.11 --project=. replication/main.jl
+julia +1.10.11 --project=. replication/main_income_true.jl
+julia +1.10.11 --project=. replication/main_income_false.jl
 ```
 
 You can run these three commands at the same time to speed computations up.
@@ -43,9 +43,9 @@ The default is 10,000, which takes about 10 hours per script on a modern CPU. Th
 Carlo simulations would be:
 
 ```shell
-julia +1.10.0 --project=. replication/main.jl 1000
-julia +1.10.0 --project=. replication/main_income_true.jl 1000
-julia +1.10.0 --project=. replication/main_income_false.jl 1000
+julia +1.10.11 --project=. replication/main.jl 1000
+julia +1.10.11 --project=. replication/main_income_true.jl 1000
+julia +1.10.11 --project=. replication/main_income_false.jl 1000
 ```
 
 This will produce the output data required to make the figures and tables in the paper.
