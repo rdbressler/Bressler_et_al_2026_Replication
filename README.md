@@ -38,6 +38,16 @@ julia +1.10.0 --project=. replication/main_income_false.jl
 
 You can run these three commands at the same time to speed computations up.
 
+You can also pass an optional parameter to all three scripts that controls how many Monte Carlo simulations you want to run.
+The default is 10,000, which takes about 10 hours per script on a modern CPU. The commands to run everything with a 1,000 Monte
+Carlo simulations would be:
+
+```shell
+julia +1.10.0 --project=. replication/main.jl 1000
+julia +1.10.0 --project=. replication/main_income_true.jl 1000
+julia +1.10.0 --project=. replication/main_income_false.jl 1000
+```
+
 This will produce the output data required to make the figures and tables in the paper.
 
 To produce the figures and tables for this paper, run the following command in a shell:

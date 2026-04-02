@@ -11,7 +11,19 @@ output_dir = joinpath(@__DIR__, "output")
 mkpath(output_dir)
 
 seed = 24523438
-num_trials = 10_000
+num_trials = if length(ARGS) == 0
+    10_000
+elseif length(ARGS) == 1
+    parse_result = tryparse(Int, ARGS[1])
+    if parse_result === nothing
+        error("The command line argument must be an integer representing the number of trials.")
+    else
+        parse_result
+    end
+else
+    error("Only one command line argument is accepted.")
+end
+
 
 # ===== DISCOUNT RATE SETUP ============
 discount_rates = [
