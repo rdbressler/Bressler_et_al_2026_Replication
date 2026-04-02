@@ -26,6 +26,7 @@ library(here)
 library(ragg)
 
 rm(list = ls())
+options(device = function(...) ragg::agg_png(tempfile(fileext = ".png"), ...))
 comb <- function(...) parse(text = paste0(...))
 theme_set(theme_classic(base_family = "Times New Roman"))
 
