@@ -11,7 +11,7 @@ output_dir = joinpath(@__DIR__, "output")
 mkpath(output_dir)
 
 seed = 24523438
-num_trials = 10
+num_trials = 10_000
 
 # ===== DISCOUNT RATE SETUP ============
 # Define a mapping from identifiers to JSON configurations
