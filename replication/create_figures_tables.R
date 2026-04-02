@@ -29,7 +29,7 @@ comb <- function(...) parse(text = paste0(...))
 theme_set(theme_classic(base_family = "Times New Roman"))
 
 #set working directory and path names
-path <- here("output")
+path <- here("replication", "output")
 setwd(path)
 
 #set universal theme
