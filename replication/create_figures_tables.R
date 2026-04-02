@@ -23,6 +23,7 @@ library(colorspace)
 library(scales) 
 library(RColorBrewer)
 library(here)
+library(ragg)
 
 rm(list = ls())
 comb <- function(...) parse(text = paste0(...))
@@ -77,7 +78,7 @@ for (spec in c("true","false")){
           legend.title = element_text(hjust = 0.5),
           legend.justification = "center") +
     guides(fill = guide_colorbar(title.position="top", title.hjust = 0.5)) 
-  ggsave(paste0("figure_1_income_",spec,".png"), height=5, width = 8, dpi = 600)
+  ggsave(paste0("figure_1_income_",spec,".png"), height=5, width = 8, dpi = 600, device = agg_png)
 }
 
 
@@ -115,7 +116,7 @@ for (spec in c("true","false")){
             legend.title = element_text(hjust = 0.5),
             legend.justification = "center") +
       guides(fill = guide_colorbar(title.position="top", title.hjust = 0.5)) 
-    ggsave(paste0("app_figure_1_income_",spec,"_",outstring,".png"), height=5, width = 8, dpi = 600)
+    ggsave(paste0("app_figure_1_income_",spec,"_",outstring,".png"), height=5, width = 8, dpi = 600, device = agg_png)
   }
 } 
 
@@ -141,7 +142,7 @@ ggplot(plot) +
   scale_y_continuous(labels = scales::number_format(scale = 1e-6, suffix = "M")) +
   scale_x_continuous(breaks = seq(2020, 2300, by = 20), limits = c(2020, 2300)) +
   theme(legend.position = "bottom")
-ggsave("figure2.png", height=5, width = 7.5, units = "in", dpi = 600)
+ggsave("figure2.png", height=5, width = 7.5, units = "in", dpi = 600, device = agg_png)
 
 
 
@@ -188,7 +189,7 @@ ggplot(plot, aes(x = sector_lab, fill = dr_lab, group = interaction(dr_lab, sect
   theme(legend.title = element_blank(), legend.position = "bottom")  +
   guides(fill = guide_legend(reverse = TRUE)) +  # Reverse legend order
   coord_flip()
-ggsave("figure3.png", height=5, width = 7.5, units = "in", dpi = 600)
+ggsave("figure3.png", height=5, width = 7.5, units = "in", dpi = 600, device = agg_png)
 
 
 #=====FIGURE 4========
@@ -222,7 +223,7 @@ ggplot(plot, aes(x = dr_lab, group = method, color = method)) +
   scale_y_continuous(labels = scales::comma) +
   scale_color_manual(values = colors[1:2],name = "Method") +
   theme(legend.position = "bottom")  
-ggsave("figure4.png", height=5, width = 7.5, units = "in", dpi = 600)
+ggsave("figure4.png", height=5, width = 7.5, units = "in", dpi = 600, device = agg_png)
 
 
 #=====TABLE 1========
