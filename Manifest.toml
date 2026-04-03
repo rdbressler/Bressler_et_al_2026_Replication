@@ -900,10 +900,10 @@ uuid = "9237b28f-5490-5468-be7b-bb81f5f5e6cf"
 version = "10.1.4+3"
 
 [[deps.Mimi]]
-deps = ["CSVFiles", "Classes", "DataFrames", "DataStructures", "Dates", "DelimitedFiles", "Distributions", "Electron", "FileIO", "FilePaths", "GlobalSensitivityAnalysis", "IterTools", "IteratorInterfaceExtensions", "JSON", "LinearAlgebra", "Logging", "MacroTools", "NamedArrays", "Pkg", "ProgressMeter", "Random", "Serialization", "Statistics", "StatsBase", "StringBuilders", "TableTraits", "VegaLite"]
-git-tree-sha1 = "96cb52f49d7321f77149a13eb527c9725b3361fc"
+deps = ["CSVFiles", "Classes", "DataFrames", "DataStructures", "Dates", "DelimitedFiles", "Distributions", "Electron", "FileIO", "FilePaths", "GlobalSensitivityAnalysis", "InteractiveUtils", "IterTools", "IteratorInterfaceExtensions", "JSON", "LinearAlgebra", "Logging", "MacroTools", "NamedArrays", "Pkg", "ProgressMeter", "Random", "Serialization", "Statistics", "StatsBase", "StringBuilders", "TableTraits", "VegaLite"]
+git-tree-sha1 = "0148d5851962182866c53d5d59962c4b6f90ae69"
 uuid = "e4e893b0-ee5e-52ea-8111-44b3bdec128c"
-version = "1.5.1"
+version = "1.6.0"
 
 [[deps.MimiBRICK]]
 deps = ["CSV", "CSVFiles", "DataFrames", "Dates", "Distributions", "Documenter", "Interpolations", "KernelDensity", "LinearAlgebra", "MCMCDiagnostics", "Mimi", "MimiSNEASY", "Missings", "NetCDF", "Plots", "Query", "Random", "RobustAdaptiveMetropolisSampler", "SpecialFunctions", "Statistics", "StatsBase"]
