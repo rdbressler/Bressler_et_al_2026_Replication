@@ -151,10 +151,12 @@ ggsave("figure2.png", height=5, width = 7.5, units = "in", dpi = 600, device = a
 file_list <- list.files(pattern = "*.csv")
 data_list <- lapply(file_list, fread)
 d <- setDT(do.call("rbind", data_list))
+d[, trial := seq_len(.N), by = .(sector, dr)]
 
-total <- d[sector != "cromar_mortality" & (dr == "unweighted_eta_1.4_rho_.2" | dr == "weighted_globe_eta_1.4_rho_.2" | dr == "weighted_USA_eta_1.4_rho_.2") & sector == "total", .(dr,"scc_total" = scc)]
-mortality <- d[sector != "cromar_mortality" & (dr == "unweighted_eta_1.4_rho_.2" | dr == "weighted_globe_eta_1.4_rho_.2" | dr == "weighted_USA_eta_1.4_rho_.2") & sector == "bressler_mortality",.("scc_mortality" = scc)]
-plot <- cbind(total,mortality) 
+total <- d[sector != "cromar_mortality" & (dr == "unweighted_eta_1.4_rho_.2" | dr == "weighted_globe_eta_1.4_rho_.2" | dr == "weighted_USA_eta_1.4_rho_.2") & sector == "total", .(dr, trial, "scc_total" = scc)]
+mortality <- d[sector != "cromar_mortality" & (dr == "unweighted_eta_1.4_rho_.2" | dr == "weighted_globe_eta_1.4_rho_.2" | dr == "weighted_USA_eta_1.4_rho_.2") & sector == "bressler_mortality", .(dr, trial, "scc_mortality" = scc)]
+plot <- merge(total, mortality, by = c("dr", "trial"))
+plot[, trial := NULL]
 plot[, scc_non_mort := scc_total - scc_mortality]  
 
 t <- melt(plot, id.vars =  "dr", variable.name = "sector", value.name = "scc") %>% data.table()
@@ -212,8 +214,8 @@ plot[dr == "weighted_globe_eta_1.25_rho_.2", dr_lab := "1.25"]
 plot[dr == "weighted_globe_eta_1.4_rho_.2", dr_lab := "1.4"]
 plot[dr == "weighted_globe_eta_1.75_rho_.2", dr_lab := "1.75"]
 plot[dr == "weighted_globe_eta_2_rho_.2", dr_lab := "2"]
-plot[1:5, method := "Equal Dollar Valuation"]
-plot[6:10, method := "Income-Weighted (Global)"]
+plot[grepl("^unweighted", dr), method := "Equal Dollar Valuation"]
+plot[grepl("^weighted_globe", dr), method := "Income-Weighted (Global)"]
 
 ggplot(plot, aes(x = dr_lab, group = method, color = method)) +
   geom_errorbar(aes(ymin = q5, ymax = q95), position = position_dodge(width = 0.5), width = 0.2) +
@@ -277,13 +279,13 @@ order <- c("unweighted_eta_1.4_rho_.2", "unweighted_eta_1.4_rho_.1", "unweighted
            "weighted_globe_eta_1.4_rho_.1","weighted_globe_eta_1.4_rho_0","weighted_globe_eta_1.24_rho_.2","weighted_globe_eta_1_rho_1")
 t[, dr := factor(dr, levels = order)]
 
-mean_rows <- t[1:5, .(lab, value = round(mean), dr, type = "mean")]
-range_rows <- t[1:5, .(lab, value = range, dr, type = "range")]
+mean_rows <- t[grepl("^unweighted", dr), .(lab, value = round(mean), dr, type = "mean")]
+range_rows <- t[grepl("^unweighted", dr), .(lab, value = range, dr, type = "range")]
 reshaped_t <- rbindlist(list(mean_rows, range_rows), use.names = TRUE)
 setorder(reshaped_t, dr, type)
 
-mean_rows_weighted <- t[6:10, .(value_weighted = round(mean), dr, type = "mean")]
-range_rows_weighted <- t[6:10, .(value_weighted = range, dr, type = "range")]
+mean_rows_weighted <- t[grepl("^weighted_globe", dr), .(value_weighted = round(mean), dr, type = "mean")]
+range_rows_weighted <- t[grepl("^weighted_globe", dr), .(value_weighted = range, dr, type = "range")]
 reshaped_t_weighted <- rbindlist(list(mean_rows_weighted, range_rows_weighted), use.names = TRUE)
 setorder(reshaped_t_weighted, dr, type)
 
