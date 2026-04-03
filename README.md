@@ -20,10 +20,15 @@ Run the following command from a shell to install all required Julia packages fo
 julia +1.10.11 --project=. -e "using Pkg; Pkg.instantiate()"
 ```
 
+To ensure that you have the correct version of R on your `PATH`, you can run the following command from a shell:
+
+```shell
+$env:Path = "C:\Program Files\R\R-4.5.3\bin\x64;" + $env:Path
+```
 Run the following command from a shell to install all required R packages for the replication code:
 
 ```shell
-Rscript -e "if (!requireNamespace('renv', quietly=TRUE)) install.packages('renv'); renv::restore(prompt = FALSE)"
+Rscript -e "install.packages(c('dplyr','readr','Hmisc','ggplot2','data.table','dtplyr','lubridate','binsreg','tidyquant','readxl','stargazer','RColorBrewer','reshape2','xtable','countrycode','viridis','colorspace','scales','here','ragg','maps'), repos='https://cloud.r-project.org')"
 ```
 
 # Running the model and replication scripts
@@ -39,8 +44,7 @@ julia +1.10.11 --project=. replication/main_income_false.jl
 You can run these three commands at the same time to speed computations up.
 
 You can also pass an optional parameter to all three scripts that controls how many Monte Carlo simulations you want to run.
-The default is 10,000, which takes about 10 hours per script on a modern CPU. The commands to run everything with a 1,000 Monte
-Carlo simulations would be:
+The default is 10,000. The commands to run everything with a 1,000 Monte Carlo simulations would be:
 
 ```shell
 julia +1.10.11 --project=. replication/main.jl 1000
