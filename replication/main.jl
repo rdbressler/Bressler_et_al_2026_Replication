@@ -63,7 +63,7 @@ Random.seed!(seed)
 
 #Compute SCC
 results = compute_scc(m;
-    year=2025,
+    year=2020,
     last_year=2300,
     discount_rates=discount_rates,
     n=num_trials,
