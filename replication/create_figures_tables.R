@@ -23,13 +23,15 @@ library(colorspace)
 library(scales) 
 library(RColorBrewer)
 library(here)
+library(ragg)
 
 rm(list = ls())
+options(device = function(...) ragg::agg_png(tempfile(fileext = ".png"), ...))
 comb <- function(...) parse(text = paste0(...))
 theme_set(theme_classic(base_family = "Times New Roman"))
 
 #set working directory and path names
-path <- here("output")
+path <- here("replication", "output")
 setwd(path)
 
 #set universal theme
@@ -77,7 +79,7 @@ for (spec in c("true","false")){
           legend.title = element_text(hjust = 0.5),
           legend.justification = "center") +
     guides(fill = guide_colorbar(title.position="top", title.hjust = 0.5)) 
-  ggsave(paste0("figure_1_income_",spec,".png"), height=5, width = 8, dpi = 600)
+  ggsave(paste0("figure_1_income_",spec,".png"), height=5, width = 8, dpi = 600, device = agg_png)
 }
 
 
@@ -115,7 +117,7 @@ for (spec in c("true","false")){
             legend.title = element_text(hjust = 0.5),
             legend.justification = "center") +
       guides(fill = guide_colorbar(title.position="top", title.hjust = 0.5)) 
-    ggsave(paste0("app_figure_1_income_",spec,"_",outstring,".png"), height=5, width = 8, dpi = 600)
+    ggsave(paste0("app_figure_1_income_",spec,"_",outstring,".png"), height=5, width = 8, dpi = 600, device = agg_png)
   }
 } 
 
@@ -141,21 +143,35 @@ ggplot(plot) +
   scale_y_continuous(labels = scales::number_format(scale = 1e-6, suffix = "M")) +
   scale_x_continuous(breaks = seq(2020, 2300, by = 20), limits = c(2020, 2300)) +
   theme(legend.position = "bottom")
-ggsave("figure2.png", height=5, width = 7.5, units = "in", dpi = 600)
+ggsave("figure2.png", height=5, width = 7.5, units = "in", dpi = 600, device = agg_png)
 
 
 
 #=====FIGURE 3========
-file_list <- list.files(pattern = "*.csv")
-data_list <- lapply(file_list, fread)
-d <- setDT(do.call("rbind", data_list))
+d <- fread("scc_all_dr.csv") %>% data.table()
 
-total <- d[sector != "cromar_mortality" & (dr == "unweighted_eta_1.4_rho_.2" | dr == "weighted_globe_eta_1.4_rho_.2" | dr == "weighted_USA_eta_1.4_rho_.2") & sector == "total", .(dr,"scc_total" = scc)]
-mortality <- d[sector != "cromar_mortality" & (dr == "unweighted_eta_1.4_rho_.2" | dr == "weighted_globe_eta_1.4_rho_.2" | dr == "weighted_USA_eta_1.4_rho_.2") & sector == "bressler_mortality",.("scc_mortality" = scc)]
-plot <- cbind(total,mortality) 
+total <- d[
+  dr %in% c("unweighted_eta_1.4_rho_.2", "weighted_globe_eta_1.4_rho_.2", "weighted_USA_eta_1.4_rho_.2") &
+    sector == "total",
+  .(draw_id = seq_len(.N), scc_total = scc),
+  by = dr
+]
+mortality <- d[
+  dr %in% c("unweighted_eta_1.4_rho_.2", "weighted_globe_eta_1.4_rho_.2", "weighted_USA_eta_1.4_rho_.2") &
+    sector == "bressler_mortality",
+  .(draw_id = seq_len(.N), scc_mortality = scc),
+  by = dr
+]
+plot <- merge(total, mortality, by = c("dr", "draw_id"))
 plot[, scc_non_mort := scc_total - scc_mortality]  
 
-t <- melt(plot, id.vars =  "dr", variable.name = "sector", value.name = "scc") %>% data.table()
+t <- melt(
+  plot,
+  id.vars = c("dr", "draw_id"),
+  measure.vars = c("scc_total", "scc_mortality", "scc_non_mort"),
+  variable.name = "sector",
+  value.name = "scc"
+) %>% data.table()
 plot <- t[, .("q5" = quantile(scc, 0.05), "q25" = quantile(scc, 0.25), 
               "mean" = mean(scc), "median" = median(scc),
               "q75" = quantile(scc, 0.75), q95 = quantile(scc, 0.95)), by = .(dr, sector)]
@@ -188,7 +204,7 @@ ggplot(plot, aes(x = sector_lab, fill = dr_lab, group = interaction(dr_lab, sect
   theme(legend.title = element_blank(), legend.position = "bottom")  +
   guides(fill = guide_legend(reverse = TRUE)) +  # Reverse legend order
   coord_flip()
-ggsave("figure3.png", height=5, width = 7.5, units = "in", dpi = 600)
+ggsave("figure3.png", height=5, width = 7.5, units = "in", dpi = 600, device = agg_png)
 
 
 #=====FIGURE 4========
@@ -210,19 +226,25 @@ plot[dr == "weighted_globe_eta_1.25_rho_.2", dr_lab := "1.25"]
 plot[dr == "weighted_globe_eta_1.4_rho_.2", dr_lab := "1.4"]
 plot[dr == "weighted_globe_eta_1.75_rho_.2", dr_lab := "1.75"]
 plot[dr == "weighted_globe_eta_2_rho_.2", dr_lab := "2"]
-plot[1:5, method := "Equal Dollar Valuation"]
-plot[6:10, method := "Income-Weighted (Global)"]
+plot[grepl("^unweighted_", dr), method := "Equal Dollar Valuation"]
+plot[grepl("^weighted_globe_", dr), method := "Income-Weighted (Global)"]
+plot[, dr_lab := factor(dr_lab, levels = c("1", "1.25", "1.4", "1.75", "2"))]
+plot[, method := factor(method, levels = c("Equal Dollar Valuation", "Income-Weighted (Global)"))]
+plot[, x_base := as.numeric(dr_lab)]
+plot[method == "Equal Dollar Valuation", x_plot := x_base - 0.08]
+plot[method == "Income-Weighted (Global)", x_plot := x_base + 0.08]
 
-ggplot(plot, aes(x = dr_lab, group = method, color = method)) +
-  geom_errorbar(aes(ymin = q5, ymax = q95), position = position_dodge(width = 0.5), width = 0.2) +
-  geom_point(aes(y = mean),shape = 18, size = 3, position = position_dodge(width = 0.5)) +
-  geom_line(aes(y = mean), position = position_dodge(width = 0.5), alpha = .5) +
+ggplot(plot, aes(x = x_plot, y = mean, group = method, color = method)) +
+  geom_errorbar(aes(ymin = q5, ymax = q95), width = 0.08) +
+  geom_point(shape = 18, size = 3) +
+  geom_line(alpha = .5) +
   xlab(expression("Inequality Aversion (" * eta * ")")) +
   ylab(expression("SC-CO"[2] ~ "(US$" ~ per ~ "ton" ~ of ~ CO[2] ~ ")")) +
+  scale_x_continuous(breaks = 1:5, labels = c("1", "1.25", "1.4", "1.75", "2")) +
   scale_y_continuous(labels = scales::comma) +
   scale_color_manual(values = colors[1:2],name = "Method") +
   theme(legend.position = "bottom")  
-ggsave("figure4.png", height=5, width = 7.5, units = "in", dpi = 600)
+ggsave("figure4.png", height=5, width = 7.5, units = "in", dpi = 600, device = agg_png)
 
 
 #=====TABLE 1========
@@ -268,24 +290,25 @@ t[dr == "unweighted_eta_1.4_rho_.1", lab := "eta = 1.4, rho = 0.1%"]
 t[dr == "unweighted_eta_1.4_rho_0", lab := "eta = 1.4, rho = 0.0%"]
 t[dr == "unweighted_eta_1.24_rho_.2", lab := "eta = 1.24, rho = 0.2% (EPA 2023 SC-GHG report)"]
 t[dr == "unweighted_eta_1_rho_1", lab := "eta = 1, rho = 1% (Germany preferred)"]
+t[grepl("^unweighted_", dr), spec := sub("^unweighted_", "", dr)]
+t[grepl("^weighted_globe_", dr), spec := sub("^weighted_globe_", "", dr)]
+t[, method := fifelse(grepl("^unweighted_", dr), "equal", "weighted")]
 
 t[, range := paste0("[", round(q5), " - ", round(q95), "]")]
-order <- c("unweighted_eta_1.4_rho_.2", "unweighted_eta_1.4_rho_.1", "unweighted_eta_1.4_rho_0", 
-           "unweighted_eta_1.24_rho_.2", "unweighted_eta_1_rho_1", "weighted_globe_eta_1.4_rho_.2",
-           "weighted_globe_eta_1.4_rho_.1","weighted_globe_eta_1.4_rho_0","weighted_globe_eta_1.24_rho_.2","weighted_globe_eta_1_rho_1")
-t[, dr := factor(dr, levels = order)]
+spec_order <- c("eta_1.4_rho_.2", "eta_1.4_rho_.1", "eta_1.4_rho_0", "eta_1.24_rho_.2", "eta_1_rho_1")
+t[, spec := factor(spec, levels = spec_order)]
 
-mean_rows <- t[1:5, .(lab, value = round(mean), dr, type = "mean")]
-range_rows <- t[1:5, .(lab, value = range, dr, type = "range")]
-reshaped_t <- rbindlist(list(mean_rows, range_rows), use.names = TRUE)
-setorder(reshaped_t, dr, type)
+equal_rows <- t[method == "equal", .(spec, lab, equal_mean = round(mean), equal_range = range)]
+weighted_rows <- t[method == "weighted", .(spec, weighted_mean = round(mean), weighted_range = range)]
+merged_rows <- merge(equal_rows, weighted_rows, by = "spec", all = TRUE, sort = FALSE)
+setorder(merged_rows, spec)
+merged_rows[, row_id := seq_len(.N)]
 
-mean_rows_weighted <- t[6:10, .(value_weighted = round(mean), dr, type = "mean")]
-range_rows_weighted <- t[6:10, .(value_weighted = range, dr, type = "range")]
-reshaped_t_weighted <- rbindlist(list(mean_rows_weighted, range_rows_weighted), use.names = TRUE)
-setorder(reshaped_t_weighted, dr, type)
-
-t <- cbind(reshaped_t[,.(lab, value, type)],reshaped_t_weighted[,.(value_weighted, type)])
+mean_rows <- merged_rows[, .(row_id, lab, value = equal_mean, value_weighted = weighted_mean, type = "mean")]
+range_rows <- merged_rows[, .(row_id, lab, value = equal_range, value_weighted = weighted_range, type = "range")]
+t <- rbindlist(list(mean_rows, range_rows), use.names = TRUE)
+t[, type := factor(type, levels = c("mean", "range"))]
+setorder(t, row_id, type)
 t[type == "range", lab := ""]
 
 tab <- stargazer(t[,.(lab, value, value_weighted)], summary = F,rownames = F)[12:21]
@@ -298,56 +321,3 @@ header <- "\\begin{tabular}{l c c}
 \\midrule"
 out <- c(header, tab, "\\bottomrule \\end{tabular}")
 write_lines(out, "app_table1.tex")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
